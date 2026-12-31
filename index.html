@@ -490,6 +490,15 @@ html,body{background:var(--c-cream) fixed;color:var(--c-ink)}
 
 .menu-bloqueado .dia-espacio button.link-receta{opacity:1}
 .link-receta{display:inline!important;font-size:inherit}
+
+/* ===== v5r: ocupar todo el ancho del celular ===== */
+html,body{margin:0!important;padding:0!important}
+.app{width:100%}
+.app-main{padding-left:10px!important;padding-right:10px!important}
+.app .app-header{margin-left:10px!important;margin-right:10px!important}
+.sub-wrap .chip-row-occ{left:10px!important}
+.app .tab-bar{margin-left:0!important}
+.app .tab-bar{margin-left:10px!important;margin-right:10px!important;width:auto!important}
 </style>
 <div id="root"></div>
 <script type="module">(function(){const n=document.createElement("link").relList;if(n&&n.supports&&n.supports("modulepreload"))return;for(const r of document.querySelectorAll('link[rel="modulepreload"]'))a(r);new MutationObserver(r=>{for(const l of r)if(l.type==="childList")for(const o of l.addedNodes)o.tagName==="LINK"&&o.rel==="modulepreload"&&a(o)}).observe(document,{childList:!0,subtree:!0});function t(r){const l={};return r.integrity&&(l.integrity=r.integrity),r.referrerPolicy&&(l.referrerPolicy=r.referrerPolicy),r.crossOrigin==="use-credentials"?l.credentials="include":r.crossOrigin==="anonymous"?l.credentials="omit":l.credentials="same-origin",l}function a(r){if(r.ep)return;r.ep=!0;const l=t(r);fetch(r.href,l)}})();function Vc(e){return e&&e.__esModule&&Object.prototype.hasOwnProperty.call(e,"default")?e.default:e}var Ss={exports:{}},or={},ks={exports:{}},M={};/**
