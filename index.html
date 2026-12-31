@@ -625,37 +625,96 @@ Agrega el caldo...`})]}),f.jsx("button",{type:"submit",className:"btn-primary",c
 </script>
 <script>
 (function(){
+var C={coral:"#ef6f6c",mustard:"#f7b83d",teal:"#2f8f83",lila:"#b8a2e8",orange:"#f59546",green:"#74b870",blue:"#408dc6",cream:"#fff7e1",ink:"#4a4653",white:"#ffffff"};
+function rgb(h){h=h.replace("#","");return[parseInt(h.substr(0,2),16)/255,parseInt(h.substr(2,2),16)/255,parseInt(h.substr(4,2),16)/255]}
+function col(h){var c=rgb(h);return c.map(function(v){return v.toFixed(3)}).join(" ")}
 function enc(s){s=String(s).replace(/[★✕]/g,"*").replace(/[–—]/g,"-").replace(/[“”]/g,'"').replace(/[‘’]/g,"'").replace(/…/g,"...").replace(/[^\x00-\xff]/g,"?");return s.replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)")}
+function rr(x,y,w,h,r){var k=.5523*r;return[x+r,y,"m",x+w-r,y,"l",x+w-r+k,y,x+w,y+r-k,x+w,y+r,"c",x+w,y+h-r,"l",x+w,y+h-r+k,x+w-r+k,y+h,x+w-r,y+h,"c",x+r,y+h,"l",x+r-k,y+h,x,y+h-r+k,x,y+h-r,"c",x,y+r,"l",x,y+r-k,x+r-k,y,x+r,y,"c","h"].map(function(v){return typeof v==="number"?v.toFixed(2):v}).join(" ")}
+function ci(cx,cy,r){var k=.5523*r;return[cx+r,cy,"m",cx+r,cy+k,cx+k,cy+r,cx,cy+r,"c",cx-k,cy+r,cx-r,cy+k,cx-r,cy,"c",cx-r,cy-k,cx-k,cy-r,cx,cy-r,"c",cx+k,cy-r,cx+r,cy-k,cx+r,cy,"c","h"].map(function(v){return typeof v==="number"?v.toFixed(2):v}).join(" ")}
+function jpeg(img){
+ try{if(!img||!img.complete||!img.naturalWidth)return null;
+  var n=Math.min(300,img.naturalWidth),h=Math.round(img.naturalHeight*n/img.naturalWidth),c=document.createElement("canvas");c.width=n;c.height=h;
+  var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,n,h);x.drawImage(img,0,0,n,h);
+  var b=atob(c.toDataURL("image/jpeg",.9).split(",")[1]);return{w:n,h:h,bin:b}}catch(e){return null}}
 function build(){
  var cv=document.createElement("canvas").getContext("2d");
- function w(t,sz,b){cv.font=(b?"bold ":"")+sz+"px Helvetica, Arial, sans-serif";return cv.measureText(t).width*0.97}
- var W=595,H=842,M=48,pages=[[]],y=H-M,L=[];
- function np(){pages.push([]);y=H-M}
- function add(t,sz,b,gap,ind){
-  ind=ind||0;var max=W-2*M-ind,words=String(t).split(" "),line="",out=[];
-  words.forEach(function(x){var tt=line?line+" "+x:x;if(w(tt,sz,b)>max&&line){out.push(line);line=x}else line=tt});
-  if(line)out.push(line);
-  out.forEach(function(l){if(y-sz<M)np();pages[pages.length-1].push("BT /"+(b?"F2":"F1")+" "+sz+" Tf "+(M+ind)+" "+y.toFixed(1)+" Td ("+enc(l)+") Tj ET");y-=sz*1.35});
-  y-=gap||0}
- add("Menú semanal",24,true,4);
- add("Recetario Derbez",11,false,14);
- document.querySelectorAll(".dia-card").forEach(function(c){
-  var h=c.querySelector("h3");add(h?h.innerText:"",14,true,2);
-  c.querySelectorAll(".dia-principal,.dia-guarniciones,.dia-agua").forEach(function(p){add(p.innerText.replace(/\s+/g," ").trim(),11,false,1,10)});
-  y-=8});
- var any=document.querySelector(".compras-section");
- if(any){y-=6;document.querySelectorAll(".compras-section h2,.compras-section h3,.compras-section .compra-item").forEach(function(n){
-  var t=n.innerText.replace(/\s+/g," ").trim();
-  if(n.classList.contains("compra-item"))add("- "+t,10.5,false,0,10);else{y-=4;add(t,n.tagName==="H2"?16:12,true,2)}})}
- var objs=[],n=4+pages.length*2;
- objs[1]="<< /Type /Catalog /Pages 2 0 R >>";
- var kids=[];for(var i=0;i<pages.length;i++)kids.push((5+i*2)+" 0 R");
- objs[2]="<< /Type /Pages /Kids ["+kids.join(" ")+"] /Count "+pages.length+" >>";
+ function tw(t,sz,b){cv.font=(b?"bold ":"")+sz+"px Helvetica, Arial, sans-serif";return cv.measureText(t).width*.97}
+ function wrap(t,sz,b,max){var ws=String(t).split(" "),l="",o=[];ws.forEach(function(x){var tt=l?l+" "+x:x;if(tw(tt,sz,b)>max&&l){o.push(l);l=x}else l=tt});if(l)o.push(l);return o}
+ var W=595,H=842,M=24,pages=[],cur=null,imgs=[];
+ var logo=jpeg(document.querySelector("img.logo-header")||document.querySelector(".chef-header img")),chef=jpeg(document.querySelector("img.avatar-mini"));
+ if(logo)imgs.push(logo);if(chef)imgs.push(chef);
+ var logoN=logo?1:0,chefN=chef?(logo?2:1):0;
+ function newPage(){cur=[];pages.push(cur);cur.push(col(C.cream)+" rg 0 0 "+W+" "+H+" re f")}
+ function Y(t){return H-t}
+ function fill(c,path){cur.push(col(c)+" rg "+path+" f")}
+ function text(x,top,t,sz,bold,c,align,wd){var xx=x;if(align==="c")xx=x+(wd-tw(t,sz,bold))/2;if(align==="r")xx=x+wd-tw(t,sz,bold);cur.push("BT /"+(bold?"F2":"F1")+" "+sz+" Tf "+col(c)+" rg "+xx.toFixed(1)+" "+Y(top).toFixed(1)+" Td ("+enc(t)+") Tj ET")}
+ function image(n,im,cx,cyTop,r){var cy=Y(cyTop),s=2*r,iw=s,ih=s*im.h/im.w;if(ih<s){ih=s;iw=s*im.w/im.h}cur.push("q "+ci(cx,cy,r)+" W n "+iw.toFixed(1)+" 0 0 "+ih.toFixed(1)+" "+(cx-iw/2).toFixed(1)+" "+(cy-ih/2).toFixed(1)+" cm /Im"+n+" Do Q")}
+ function footer(){text(0,H-14,"Recetario Derbez",8.5,true,C.ink,"c",W)}
+ function band(title,sub,color,hgt,withLogo){
+  var x=M,y=Y(M+hgt),w=W-2*M;
+  cur.push("q "+rr(x,y,w,hgt,28)+" W n");
+  cur.push(col(color)+" rg "+rr(x,y,w,hgt,28)+" f");
+  cur.push(col(C.mustard)+" rg "+ci(W-M-34,Y(M+6),hgt*.42)+" f");
+  cur.push(col(C.lila)+" rg "+ci(M+22,Y(M+hgt+6),hgt*.5)+" f");
+  cur.push("Q");
+  text(M+26,M+hgt*.5-(sub?4:-10),title,hgt>100?36:26,true,C.white);
+  if(sub)text(M+27,M+hgt*.5+22,sub,11.5,false,C.white);
+  if(withLogo&&logo){cur.push(col(C.white)+" rg "+ci(W-M-72,Y(M+hgt*.5),46)+" f");image(1,logo,W-M-72,M+hgt*.5,40)}
+ }
+ var hoy=new Date().toLocaleDateString("es-MX",{day:"numeric",month:"long",year:"numeric"});
+ newPage();band("Menú semanal","Tu menú y la lista de compras · "+hoy,C.coral,128,true);
+ if(chef){cur.push(col(C.cream)+" rg "+ci(M+58,Y(M+128),40)+" f");image(2,chef,M+58,M+128,35)}
+ var top=M+128+(chef?50:20);
+ var cards=document.querySelectorAll(".dia-card");
+ cards.forEach(function(c){
+  var cs=getComputedStyle(c).backgroundColor,m=cs.match(/(\d+)[, ]+(\d+)[, ]+(\d+)/),bg=m?"#"+[1,2,3].map(function(i){return("0"+(+m[i]).toString(16)).slice(-2)}).join(""):C.mustard;
+  var white=m&&(+m[3]>+m[1]+60),tc=white?C.white:C.ink;
+  var h3=c.querySelector("h3"),day=h3?h3.textContent.trim():"";
+  var lines=[];
+  var p=c.querySelector(".dia-principal");if(p)lines.push({t:p.textContent.replace(/\s+/g," ").trim(),b:1,s:12.5});
+  c.querySelectorAll(".dia-guarniciones").forEach(function(g){lines.push({t:g.textContent.replace(/\s+/g," ").trim().replace(/^(Guarnición \d) /,"$1: "),b:0,s:11})});
+  var a=c.querySelector(".dia-agua");if(a)lines.push({t:a.textContent.replace(/\s+/g," ").trim(),b:0,s:11});
+  var maxw=W-2*M-130,rows=[];lines.forEach(function(l){wrap(l.t,l.s,l.b,maxw).forEach(function(x,i){rows.push({t:x,b:l.b,s:l.s})})});
+  var hgt=Math.max(44,rows.length*14+20);
+  if(top+hgt>H-34){footer();newPage();top=M+4}
+  fill(bg,rr(M,Y(top+hgt),W-2*M,hgt,20));
+  text(M+20,top+hgt/2+6,day,15,true,tc);
+  var yy=top+(hgt-rows.length*14)/2+10.5;rows.forEach(function(r){text(M+118,yy,r.t,r.s,r.b,tc);yy+=14});
+  top+=hgt+7});
+ footer();
+ var nodes=document.querySelectorAll(".compras-section h2,.compras-section h3,.compras-section .compra-item");
+ if(nodes.length){
+  newPage();band("Lista de compras","Ingredientes de la semana, por día",C.blue,100,false);
+  if(chef){image(2,chef,W-M-52,M+50,34)}
+  top=M+100+22;
+  var sec=[{h:"",items:[]}];
+  nodes.forEach(function(n){var t=n.textContent.replace(/\s+/g," ").trim();if(n.classList.contains("compra-item"))sec[sec.length-1].items.push(t);else if(n.tagName==="H3")sec.push({h:t,items:[]})});
+  sec.forEach(function(s){
+   if(!s.items.length)return;
+   var colW=(W-2*M-30)/2,L=[[],[]],hs=[0,0],half=Math.ceil(s.items.length/2);
+   s.items.forEach(function(t,i){var k=i<half?0:1,w=wrap(t,10.5,false,colW-18);L[k].push(w);hs[k]+=w.length*13+5});
+   var need=Math.max(hs[0],hs[1])+(s.h?34:6);
+   if(top+need>H-34&&top>M+130){footer();newPage();top=M+4}
+   if(s.h){var cw=tw(s.h,12.5,true)+30;fill(s.h==="Condimentos"?C.mustard:C.teal,rr(M,Y(top+22),cw,22,11));text(M+15,top+15.5,s.h,12.5,true,s.h==="Condimentos"?C.ink:C.white);top+=34}
+   var y0=top;
+   [0,1].forEach(function(k){var y=y0,x=M+4+k*(colW+22);L[k].forEach(function(w){
+     if(y+w.length*13>H-34){return}
+     cur.push(col(k?C.orange:C.coral)+" rg "+ci(x+3,Y(y+7.5),2.6)+" f");
+     w.forEach(function(l,i){text(x+12,y+11+i*13,l,10.5,false,C.ink)});y+=w.length*13+5})});
+   top=y0+Math.max(hs[0],hs[1])+10});
+  footer()}
+ var objs=[],pn=[];
+ objs[1]="";objs[2]="";
  objs[3]="<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>";
  objs[4]="<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>";
- pages.forEach(function(p,i){var s=p.join("\n");objs[5+i*2]="<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+W+" "+H+"] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents "+(6+i*2)+" 0 R >>";objs[6+i*2]="<< /Length "+s.length+" >>\nstream\n"+s+"\nendstream"});
- var out="%PDF-1.4\n",off=[];
- for(var k=1;k<objs.length;k++){off[k]=out.length;out+=k+" 0 obj\n"+objs[k]+"\nendobj\n"}
+ var nx=5,xo="";
+ [logo,chef].forEach(function(im,i){if(!im)return;var n=nx++;objs[n]="<< /Type /XObject /Subtype /Image /Width "+im.w+" /Height "+im.h+" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+im.bin.length+" >>\nstream\n"+im.bin+"\nendstream";xo+="/Im"+(i===0?1:(logo?2:1))+" "+n+" 0 R "});
+ if(!logo&&chef){xo=xo.replace("/Im1","/Im1")}
+ pages.forEach(function(p){var s=p.join("\n"),cn=nx++,pg=nx++;objs[cn]="<< /Length "+s.length+" >>\nstream\n"+s+"\nendstream";objs[pg]="<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+W+" "+H+"] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> /XObject << "+xo+">> >> /Contents "+cn+" 0 R >>";pn.push(pg)});
+ objs[1]="<< /Type /Catalog /Pages 2 0 R >>";
+ objs[2]="<< /Type /Pages /Kids ["+pn.map(function(n){return n+" 0 R"}).join(" ")+"] /Count "+pn.length+" >>";
+ var out="%PDF-1.4\n",off=[],k;
+ for(k=1;k<objs.length;k++){off[k]=out.length;out+=k+" 0 obj\n"+objs[k]+"\nendobj\n"}
  var xr=out.length;out+="xref\n0 "+objs.length+"\n0000000000 65535 f \n";
  for(k=1;k<objs.length;k++)out+=("0000000000"+off[k]).slice(-10)+" 00000 n \n";
  out+="trailer\n<< /Size "+objs.length+" /Root 1 0 R >>\nstartxref\n"+xr+"\n%%EOF";
