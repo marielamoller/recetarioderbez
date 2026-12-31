@@ -1,0 +1,27 @@
+{
+ "name": "Recetario Derbez",
+ "short_name": "Recetario",
+ "start_url": "./",
+ "display": "standalone",
+ "background_color": "#fff7e1",
+ "theme_color": "#2f8f83",
+ "lang": "es",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512-maskable.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
